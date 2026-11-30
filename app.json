@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Long Drive King",
+    "slug": "long-drive-king",
+    "version": "1.9.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A3E83"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.golfdock.longdriveking",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "app.golfdock.longdriveking",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A3E83"
+      }
+    },
+    "extra": {
+      "iapEnabled": false,
+      "adsEnabled": false
+    }
+  }
+}

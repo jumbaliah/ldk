@@ -1,0 +1,29 @@
+# Unity cache / generated / personal
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.DS_Store
+# Keep local credentials out of Git
+.env
+.env.*
+!*.example
+**/*secret*.json
+**/google-services.json
+**/GoogleService-Info.plist

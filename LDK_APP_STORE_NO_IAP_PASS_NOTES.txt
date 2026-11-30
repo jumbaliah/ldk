@@ -1,0 +1,59 @@
+Long Drive King — App Store RC2 Code-Only Pass
+Build: 1.7.0-rc2
+Scope: App.tsx only, no IAP, no backend, no new asset pack
+
+What changed in this pass:
+1. Play screen polish
+- Added equipped gear readout inside the swing panel.
+- Ball flight now uses equipped ball/trail/impact colors.
+- Added landing/bounce ring and roll skid effect to make carry -> bounce -> roll easier to read.
+- Tightened perfect/hook/slice flight feedback and visual color response.
+
+2. Results polish
+- Added Drive Coach card after every shot.
+- Perfect, hook, slice, and solid/good shots now give clearer next-action guidance.
+- Results still pushes the strongest loop: hit again, garage, share challenge.
+
+3. Progression/local save
+- Added recent shot history to local state.
+- Home now shows the last 1-3 drives with distance and strike type.
+- Storage moved to ldk-v16-state for this RC pass.
+
+4. Garage/upgrades
+- Each upgrade now shows a clearer “Next:” impact so users understand why they should spend coins.
+- Upgrade effects are more readable without needing a tutorial.
+
+5. Worlds
+- World cards now show carry, roll, and wind modifiers.
+- This makes worlds feel like gameplay choices instead of simple skins.
+
+6. Challenges
+- Reworked weekly/monthly placeholder language into local progression tracks.
+- Added 20-drive sprint and 7,500-yard recent-distance goals.
+- Added King Meter season score using best distance, perfect strikes, and total shots.
+
+7. Rivals/friends
+- Renamed the section behavior around local rivals/share challenges.
+- Duel buttons now share a challenge message instead of pretending a network challenge was sent.
+- Removed post-beta wording from player-facing copy.
+
+8. Rewards/no-IAP safety
+- Kept no-IAP launch structure intact.
+- Removed/avoided paid checkout, coin pack, restore purchase, and fake purchase paths.
+- Rewards stay earned-only: gifts, goals, coins, Birdies, and cosmetics.
+
+What still needs to finalize:
+1. Test on the real Expo project with the full asset folder.
+2. Confirm all world1 image asset paths exist:
+   ./assets/game/world1/01_address.png
+   ./assets/game/world1/02_takeaway.png
+   ./assets/game/world1/03_backswing.png
+   ./assets/game/world1/04_transition.png
+   ./assets/game/world1/05_impact.png
+   ./assets/game/world1/06_followthrough.png
+   ./assets/game/world1/world1_main_bg.png
+3. Add/confirm app.json/app.config metadata, bundle IDs, version/build numbers, icons, splash, privacy URL, terms URL, and support URL.
+4. Capture App Store screenshots and preview copy.
+5. Run full device testing on iPhone and Android: first open, play loop, reset save, daily gift, challenge claim, locker unlock/equip, and share sheet.
+6. Decide whether to keep current emoji-based cosmetics for first release or replace with custom art.
+7. For 8.5+/10 quality, add true custom swing/ball assets and/or backend leaderboards/accounts after this code-only stage.
