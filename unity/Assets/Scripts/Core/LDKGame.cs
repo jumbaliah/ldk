@@ -29,7 +29,7 @@ namespace LDK
         private float meterClock;
         private float swingTime;
         private bool launched;
-        private bool completionRecorded;
+        private readonly LDKShotLedger shotLedger=new LDKShotLedger();
         private float collisionCooldown;
         private int lastColliderId;
         private int worldIndex;
@@ -183,7 +183,7 @@ namespace LDK
             }
             if(golfer!=null)golfer.Animate(dt);
             if(hud!=null)hud.AnimateHUD();
-            if(Phase==ShotPhase.Results&&flight!=null&&!completionRecorded)FinishShot();
+            if(Phase==ShotPhase.Results&&flight!=null&&!shotLedger.Recorded)FinishShot();
             uiClock+=dt;
             if(uiClock>=.033f){uiClock=0;hud.Tick();}
         }
@@ -211,12 +211,18 @@ namespace LDK
             if(effects!=null)effects.UpdateVisuals(Phase!=ShotPhase.Ready && Phase!=ShotPhase.Results,State.reducedMotion,
                 flight!=null && !flight.Done ? flight.Velocity.magnitude : 0f);
         }
+        // 3x playback = this many additional FULL fixed steps per FixedUpdate.
+        private const int FastForwardExtraSteps=2;
         private void FixedUpdate()
         {
             // Optional 3x playback uses additional FULL fixed-step updates, including obstacle
             // casts. Never skip the physics loop or invent extra distance for fast-forward.
-            int steps=fastForward?3:1;
-            for(int step=0;step<steps;step++)SimulateStep();
+            // v4.2.1: interpolation spans all steps of this update (not only the last one),
+            // and the landing window always runs at 1x so the bounce tap keeps its full window.
+            Vector3 frameStart=currentPhysicsPos;
+            SimulateStep();
+            for(int extra=0;fastForward&&extra<FastForwardExtraSteps&&!CanBounce;extra++)SimulateStep();
+            previousPhysicsPos=frameStart;
         }
         private void SimulateStep()
         {
@@ -224,7 +230,6 @@ namespace LDK
             if(Phase!=ShotPhase.Airborne&&Phase!=ShotPhase.Bouncing&&Phase!=ShotPhase.Rolling)return;
             Vector3 before=currentPhysicsPos;
             flight.Step(Time.fixedDeltaTime);
-            previousPhysicsPos=before;
             currentPhysicsPos=flight.Position;
             // Render transform is moved ONLY in LateUpdate; collision uses authoritative
             // fixed-step position. Avoids creating two trail points per visible frame.
@@ -301,7 +306,7 @@ namespace LDK
             savedStrike=Meter;
             if(LDKRules.Perfect(savedStrike))hud.Toast("PERFECT CONTACT!",.85f);
             Phase=ShotPhase.Swinging;
-            swingTime=0f;launched=false;completionRecorded=false;wasBounce=false;lastBounceCount=0;
+            swingTime=0f;launched=false;shotLedger.Reset();wasBounce=false;lastBounceCount=0;
             lastColliderId=0;collisionCooldown=0;
             flight=null;
             if(trail!=null){trail.Clear();trail.emitting=false;}
@@ -326,16 +331,12 @@ namespace LDK
         }
         private void FinishShot()
         {
-            if(completionRecorded||flight==null||!flight.Done)return;
-            completionRecorded=true;
+            if(flight==null||!flight.Done)return;
             int dist=flight.DistanceYards;
-            freshBest=dist>State.bestYards;
-            int reward=LDKRules.CoinReward(dist,State.upgradeLevels[(int)UpgradeType.Earnings],flight.BoostUsed,freshBest);
-            State.coins=System.Math.Min(1000000000L,State.coins+reward);
-            State.swings++;
-            State.totalYards+=dist;
-            if(LDKRules.Perfect(savedStrike))State.perfects++;
-            if(freshBest){State.bestYards=dist;PlaySound(recordAudio);Haptic();}
+            int reward;
+            // The ledger applies coins, swings, yards, perfects and best exactly once per shot.
+            if(!shotLedger.TryRecord(State,dist,flight.BoostUsed,LDKRules.Perfect(savedStrike),out reward,out freshBest))return;
+            if(freshBest){PlaySound(recordAudio);Haptic();}
             // Ads are not linked: record the opportunity so missing ads never stack later.
             if(LDKRules.CanOfferInterstitial(State.swings,State.interstitialCheckpoint))
             {

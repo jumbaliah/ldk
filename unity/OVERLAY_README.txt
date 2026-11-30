@@ -1,40 +1,36 @@
-LDK UNITY v3.0.1 — COMPATIBILITY OVERLAY FOR THE EXISTING v3.0.0 UNITY PROJECT
+LDK UNITY v4.2.1 — SAFETY-PASS OVERLAY FOR AN EXISTING v4.2.0 UNITY PROJECT
 
-This ZIP is NOT a full project. It updates only the Unity version, the terrain shader
-packaging, editor validation, source-check script, and documentation.
-It does not change C# gameplay logic, physics, coins, saves, worlds, UI, or ads.
+This ZIP is NOT a full project. It updates scripts, adds EditMode tests, removes the
+duplicate terrain shader and refreshes tools and docs. Gameplay numbers (distance, flight
+time, costs, rewards, worlds, ad rule) do not change. Full details: Docs/V4_2_1_CHANGES.md
 
 APPLY SAFELY (Windows):
-1. CLOSE Unity Editor and Unity Hub's active project instance, if open.
-2. BACK UP your entire current LDK Unity project folder, including its Assets and
-   ProjectSettings. Do not work inside GolfDock or the old Expo LDK folder.
-3. Extract this ZIP into the EXISTING Unity project ROOT, the folder containing
-   Assets, Packages and ProjectSettings. Choose merge/replace for matching files.
-   Do NOT extract it into a new nested folder.
-4. Double-click APPLY_LDK_OVERLAY.cmd IN THE UNITY PROJECT ROOT. This removes the
-   old shader ONLY if its SHA-256 is unchanged from canonical v3.0.0. It also checks
-   that the replacement shader exists. If old shader has been edited, the script
-   will not delete it. Inspect and reconcile it manually before running Unity.
-5. Run `python Tools\verify_project.py` if Python is installed. A passing source
-   check does not prove Unity compiles or gameplay works.
-6. Open the project in your installed Unity 6000.3.10f1 LTS. Avoid the older
-   security-flagged 6000.0.0f1.
-7. In Unity: inspect Console; Tools > Long Drive King > Open Playable Scene;
-   Tools > Long Drive King > Run Gameplay Validation; then press Play.
+1. CLOSE the Unity Editor if this project is open.
+2. BACK UP your whole LDK Unity project folder (or commit it). Do not work inside GolfDock
+   or the old Expo LDK folder.
+3. Extract this ZIP into the EXISTING Unity project ROOT, the folder that contains Assets,
+   Packages and ProjectSettings. Choose merge/replace for matching files. Do NOT extract
+   into a new nested folder.
+4. Double-click APPLY_LDK_OVERLAY.cmd in the project root. It removes the legacy
+   Assets/Shaders/LDKVertexTerrain.shader ONLY if its SHA-256 still equals
+   6e03dc3bc3dd6d523f6ae14c0ffdfa84ecb858673b5efa2fbcaf636ca5ef34c2, plus its .meta and the
+   empty Assets/Shaders folder. If the file was edited, nothing is deleted.
+5. Optional: python Tools\verify_project.py (source checks only; not a compile).
+6. Open the project in Unity 6000.3.10f1 and follow "How to test" in
+   Docs/V4_2_1_CHANGES.md (Console, Test Runner, validation menu, Play).
 
 IMPACT:
-- MODIFIED: Assets/Editor/LDKEditorChecks.cs
-- MOVED:    Assets/Shaders/LDKVertexTerrain.shader (old; must be removed)
-             -> Assets/Resources/Shaders/LDKVertexTerrain.shader (new)
-- MODIFIED: ProjectSettings/ProjectVersion.txt
-- MODIFIED: Tools/verify_project.py
-- UPDATED:  README.md and SHA256_MANIFEST.txt
-- ADDED:    Docs/UNITY_63_PREFLIGHT.md
+- MODIFIED: Assets/Scripts/Core/LDKGame.cs, Assets/Scripts/Core/LDKPersistence.cs,
+            Assets/Editor/LDKProjectSetup.cs, Assets/Editor/LDKiOSReleasePreflight.cs,
+            Packages/manifest.json, ProjectSettings/ProjectSettings.asset (bundleVersion),
+            Tools/verify_project.py, Tools/estimate_arcade_balance.py, README.md,
+            OVERLAY_README.txt, SHA256_MANIFEST.txt, APPLY_LDK_OVERLAY.cmd/.ps1
+- ADDED:    Assets/Scripts/Core/LDKShotLedger.cs, Assets/Scripts/LDKAssemblyInfo.cs,
+            Assets/Scripts/LDK.Runtime.asmdef, Assets/Tests/ (EditMode tests),
+            Docs/V4_2_1_CHANGES.md, with .meta files for every new asset
+- REMOVED (by the apply script): Assets/Shaders/LDKVertexTerrain.shader, its .meta,
+            Assets/Shaders.meta
 
-Old shader file expected SHA-256:
-6e03dc3bc3dd6d523f6ae14c0ffdfa84ecb858673b5efa2fbcaf636ca5ef34c2
-
-IMPORTANT: If you already imported v3.0.1 or customized the shader, do not blindly
-apply a second time. The cleanup script only removes an exact canonical old shader.
+ROLLBACK: restore the backup from step 2.
 GolfDock files, Node/npm, Expo and any external folders are NEVER touched.
-Unity compilation and mobile compatibility remain unverified until Unity runs.
+Unity compilation is not verified until your Editor opens the project with zero errors.

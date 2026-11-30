@@ -1,6 +1,6 @@
-> **October 2026 preflight update:** This revision targets the already-installed Unity 6.3.10f1 editor, places the terrain shader in Resources for player-build inclusion, and adds a legacy input preflight. Read `Docs/UNITY_63_PREFLIGHT.md` before opening. It has not been compiled in Unity.
+> **v4.2.1 (30 Nov 2026), safety pass:** fixes the 3x fast-forward smoothing, keeps the landing window at 1x, makes the Editor setup script run once per session without replacing your open scene, removes the duplicate terrain shader, and adds 37 EditMode tests. Gameplay numbers are unchanged. See `Docs/V4_2_1_CHANGES.md`. It has not been compiled in Unity; your Editor is the compile gate.
 
-# LONG DRIVE KING — UNITY ARCADE MVP v3.0.1 (Unity 6.3 preflight)
+# LONG DRIVE KING — UNITY ARCADE v4.2.1 (Unity 6.3)
 
 **New Unity 6 standalone project** migrated from Long Drive King v2.0.0 Expo source concepts.
 
@@ -8,13 +8,14 @@ This is a Unity Editor testing candidate, **not** a tested iOS binary or certifi
 
 ## Open in Unity (Windows)
 
-1. Apply this overlay to your EXISTING Unity v3.0.0 project folder (not GolfDock and not your Expo LDK folder). Read `OVERLAY_README.txt` for the exact procedure.
+1. Either open this full project folder, or apply the v4.2.1 overlay to your EXISTING v4.2.0 Unity project folder (not GolfDock and not your Expo LDK folder). Read `OVERLAY_README.txt` for the exact procedure.
 2. Open **Unity Hub → Add → Add project from disk** and select your existing Unity project folder (the one containing `Assets`, `Packages`, and `ProjectSettings`).
 3. Use **Unity 6.3.10f1 LTS** (6000.3.10f1). This is a basic **Built-in Render Pipeline** project so its original vertex-color terrain shader works without URP conversion. Do not merge its Assets into an existing URP project.
-4. Allow Unity to import and compile packages. The included Editor setup automatically generates and opens `Assets/Scenes/LDK_Main.unity` and adds it to Build Settings.
+4. Allow Unity to import and compile packages (this pass adds the built-in Unity Test Framework). On the first open of a session the Editor setup makes sure `Assets/Scenes/LDK_Main.unity` exists and is first in Build Settings, and opens it only if Unity is showing a blank untitled scene. It never replaces a scene you have open.
 5. If that scene is not open: **Tools → Long Drive King → Open Playable Scene**.
 6. Press **Play**. A golfer, 3D course, camera, controls and HUD are built at runtime. No manually placed objects or external artwork are needed.
 7. Run **Tools → Long Drive King → Run Gameplay Validation** and inspect the Console.
+8. Open **Window → General → Test Runner → EditMode → Run All**. All 37 tests should pass. They use an in-memory store and never touch your saved progress.
 
 **IMPORTANT:** First opening may trigger Unity package downloads. Do not interpret an incomplete import as a game failure.
 
@@ -56,6 +57,9 @@ The **seven upgrade categories** and **nine world concept** are represented, but
 - `Assets/Scripts/Rendering/LDKCameraRig.cs`: launch, ball-follow and landing camera
 - `Assets/Scripts/UI/LDKUI.cs` and `LDKMeterGraphic.cs`: safe-area mobile HUD, garage and timing arc
 - `Assets/Scripts/Core/LDKPersistence.cs`: local progress save/load
+- `Assets/Scripts/Core/LDKShotLedger.cs`: pays each finished shot exactly once
+- `Assets/Scripts/LDK.Runtime.asmdef`: runtime assembly (lets tests reference the game code)
+- `Assets/Tests/EditMode`: EditMode tests for rules, flight, saves and the shot ledger
 - `Assets/Scripts/Monetization/LDKAdBoundary.cs`: disabled ad integration contract
 - `Assets/Editor`: Unity scene generation, configuration tools, editor validation
 

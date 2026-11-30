@@ -13,11 +13,11 @@ namespace LDK.EditorTools
         public static void Prepare()
         {
             LDKProjectSetup.CreateOrOpenScene();
-            PlayerSettings.companyName = "Long Drive King";
-            PlayerSettings.productName = "Long Drive King";
-            PlayerSettings.bundleVersion = "4.2.0";
+            // Same company/product/version as the setup menu. Changing the company name
+            // would move Editor and desktop PlayerPrefs, so existing saves would seem lost.
+            LDKProjectSetup.ApplyPlayerIdentity();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS,
-                "app.golfdock.longdriveking.unitydev");
+                LDKProjectSetup.DevBundleId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS,ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.buildNumber = "1";

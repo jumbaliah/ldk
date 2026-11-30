@@ -7,7 +7,10 @@ import math
 
 def height(x,z,world):
  amp=1.20 if world in (2,7) else (1.55 if world in (3,6) else .75)
- return amp*(.32*math.sin(z*.052+world*.72)+.23*math.sin(z*.015+x*.1)+.11*math.cos(x*.145+world))
+ # v4.2.1: matches LDKTerrainMath.Height, including the sceneryScale ramp beyond z=105.
+ t=min(1.0,max(0.0,(z-105)/370)); t=t*t*(3-2*t)
+ scenery=1+.42*t
+ return amp*scenery*(.32*math.sin(z*.052+world*.72)+.23*math.sin(z*.015+x*.1)+.11*math.cos(x*.145+world))
 def surface(x,z,world):
  absx=abs(x)
  if 18<x<43 and 138<((z+8)%320)<209:return 'Water'
